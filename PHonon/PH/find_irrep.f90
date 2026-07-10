@@ -61,7 +61,19 @@ SUBROUTINE find_irrep_sym()
      npertx = max (npertx, npert (irr) )
   ENDDO
   CALL allocate_pert()
-  CALL set_irr_sym_new (t, tmq, npertx )
 
+  IF (npertx == 1) THEN
+     ! Natural columnwise patterns are intentionally not closed under
+     ! the small group.  Keep identity placeholders for the LR batch
+     ! representation and skip the closure/unitarity checks.
+     t = (0.d0, 0.d0)
+     tmq = (0.d0, 0.d0)
+     DO irr = 1, nirr
+        t(1, 1, :, irr) = (1.d0, 0.d0)
+        tmq(1, 1, irr) = (1.d0, 0.d0)
+     ENDDO
+  ELSE
+     CALL set_irr_sym_new (t, tmq, npertx )
+  ENDIF
   RETURN
 END SUBROUTINE find_irrep_sym

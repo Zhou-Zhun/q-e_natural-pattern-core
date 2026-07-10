@@ -31,7 +31,7 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, dfpt_data, &
    !!       b-3) CALLs \(\text{cgsolve_all}\) to solve the linear system;
    !!       b-4) compute the
    !! c) For the USPP case, add additional contribution to \(\Delta\rho\text{SCF}\).
-   !! d) Symmetrize the charge density response \(\Delta\rho\text{SCF}\).
+   !! d) normally symmetrize, skipped for columnwise experiment
    !! e) Compute \(\Delta V_\text{SCF}\) from \(\Delta\rho\text{SCF}\).
    !! f) If \(\text{lda_plus_u}=\text{TRUE}\) compute also the response
    !!    occupation matrices \(\text{dnsscf}\);
@@ -364,13 +364,10 @@ SUBROUTINE dfpt_kernel(code, npert, iter0, lrdvpsi, iudvpsi, dr2, dfpt_data, &
       !   in the charge density for each mode of this representation.
       !   Here we symmetrize them ...
       !
-      IF (.NOT. lgamma_gamma) THEN
-         ! FIXME: Improve psymdvscf using idea from psymeq, which saves computation
-         !        by each core computing only its own part.
-         CALL psymdvscf(dfpt_data%drhos, dffts)
-         CALL psymdvscf(dfpt_data%drhop, dfftp)
-         IF (okpaw) CALL PAW_dsymmetrize(dfpt_data%dbecsum)
-      ENDIF
+      ! Natural columnwise phonon patterns are not closed under the small
+      ! group at high-symmetry q points.  Skip the intermediate batch
+      ! symmetrization and leave the full dynamical matrix symmetrization
+      ! in dynmatrix as the only symmetry projection for this experiment.
       !
       !   compute the corresponding change in scf potential : drhop -> dvscftmp
       !

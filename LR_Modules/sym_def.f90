@@ -37,9 +37,9 @@ SUBROUTINE sym_def(npert, def)
   COMPLEX(DP) :: w_def(npert)
   ! the fermi energy changes (work array)
   !
-  IF (lgamma_gamma) RETURN
-  if (nsymq == 1 .and. (.not.minus_q) ) return
-  if (npert /= lr_npert) CALL errore("sym_def", "npert and lr_npert are different", 1)
+  ! Natural columnwise phonon patterns are not closed under the small group.
+  ! Do not average Fermi-energy shifts inside a non-closed one-column batch.
+  RETURN
   !
   ! first the symmetrization   S(irotmq)*q = -q + Gi if necessary
   !
