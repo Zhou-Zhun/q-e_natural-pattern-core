@@ -41,7 +41,6 @@ SUBROUTINE run_nscf(do_band, iq)
   USE noncollin_module,ONLY : noncolin, domag
   USE klist,           ONLY : qnorm, nelec
   USE el_phon,         ONLY : elph_mat
-  USE ahc,             ONLY : elph_ahc
   USE mp_images,       ONLY : intra_image_comm
   USE mp,              ONLY : mp_barrier
   USE rism_module,     ONLY : lrism, rism_set_restart
@@ -107,7 +106,12 @@ SUBROUTINE run_nscf(do_band, iq)
   CALL fft_type_allocate ( dfftp, at, bg, gcutm,  intra_bgrp_comm, nyfft=nyfft )
   CALL fft_type_allocate ( dffts, at, bg, gcutms, intra_bgrp_comm, nyfft=nyfft)
   !
-  CALL setup_nscf ( newgrid, xq, elph_mat .OR. elph_ahc )
+  IF (.NOT. newgrid) CALL errore('run_nscf', &
+       'full-k columnwise test requires nk1, nk2, nk3 in INPUTPH', 1)
+  !
+  ! Natural columnwise perturbations require the full electronic k-point grid.
+  !
+  CALL setup_nscf ( newgrid, xq, .TRUE. )
   !
   !
   if (twochem) occupations ='smearing' !this is needed to avoid init_twochem error check.
